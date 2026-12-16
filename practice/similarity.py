@@ -1,5 +1,9 @@
+import re
 import numpy as np
+
 from sentence_transformers import SentenceTransformer
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
 
 passages = [
     "BEG01 code 00 indicates an original purchase order.",
@@ -24,7 +28,7 @@ questions = [
 
 
 def SentenceTransformer_search(questions: list, passages: list):
-    model = SentenceTransformer("all-MiniLM-L6-v2")
+
     for question in questions:
         passage_vectors = model.encode(passages)  # one vector per passage
         question_vector = model.encode(question)
@@ -42,20 +46,19 @@ def SentenceTransformer_search(questions: list, passages: list):
 
 
 def keyword_search(questions: list, passages: list):
-    for question in questions:
-        print(f"{question} ")
-        for keyword in question.split():
-            for passage in passages:
-                keyword_match_count = 0
-                passage = passage.lower()
-                if keyword.lower() in passage.split():
-                    keyword_match_count += 1
+    def words(text: str) -> set[str]:
+        return set(re.findall(r"[a-z0-9]+", text.lower()))
 
-                (
-                    print(f"{keyword_match_count} / {len(question.split())} {passage}")
-                    if keyword_match_count > 0
-                    else None
-                )
+    def keyword_search(
+        question: str, passages: list[str], k: int = 3
+    ) -> list[tuple[int, str]]:
+        q = words(question)
+        scored = [(len(q & words(p)), p) for p in passages]
+        return sorted(scored, reverse=True)[:k]
+
+    for question in questions:
+        print(question)
+        print(f"    {keyword_search(question, passages, 3)}")
 
 
 print("using Sentence Transformer:")

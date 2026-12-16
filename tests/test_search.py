@@ -2,7 +2,7 @@ import pytest
 
 from search import top_k
 
-passages = [
+PASSAGES = [
     "BEG01 code 00 indicates an original purchase order.",
     "BEG01 code 05 indicates the order replaces a previously sent order.",
     "BEG01 code 01 indicates the order is cancelled.",
@@ -15,7 +15,7 @@ passages = [
     "Unit of measure CA means case; EA means each.",
 ]
 
-questions = [
+QUESTIONS = [
     "how do I know an order is replacing an earlier one?",
     "where will warehouse address go?",
     "how soon order shall be confirmed?",
@@ -24,7 +24,13 @@ questions = [
 ]
 
 
-def test_top_k():
-    assert top_k(questions[0], passages)[0][1] == passages[1]
-    assert top_k(questions[2], passages)[0][1] == passages[8]
-    assert top_k(questions[3], passages)[0][1] == passages[5]
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        ("how do I know an order is replacing an earlier one?", 1),
+        ("how soon order shall be confirmed?", 8),
+        ("where to find Po line details?", 5),
+    ],
+)
+def test_best_passage(question, expected):
+    assert top_k(question, PASSAGES)[0][1] == PASSAGES[expected]

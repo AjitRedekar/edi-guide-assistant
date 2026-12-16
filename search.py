@@ -1,11 +1,13 @@
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
+MODEL = SentenceTransformer("all-MiniLM-L6-v2")
 
-def top_k(question: str, passages: list, k=3) -> list[tuple[float, str]]:
-    model = SentenceTransformer("all-MiniLM-L6-v2")
-    passage_vectors = model.encode(passages)
-    question_vector = model.encode(question)
+
+def top_k(question: str, passages: list[str], k: int = 3) -> list[tuple[float, str]]:
+
+    passage_vectors = MODEL.encode(passages)
+    question_vector = MODEL.encode(question)
 
     def cosine_similarity(a, b):
         return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
