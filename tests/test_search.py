@@ -15,14 +15,6 @@ PASSAGES = [
     "Unit of measure CA means case; EA means each.",
 ]
 
-QUESTIONS = [
-    "how do I know an order is replacing an earlier one?",
-    "where will warehouse address go?",
-    "how soon order shall be confirmed?",
-    "where to find Po line details?",
-    "where to find GST number?",
-]
-
 
 @pytest.mark.parametrize(
     "question, expected",

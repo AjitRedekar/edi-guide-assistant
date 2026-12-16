@@ -45,7 +45,7 @@ def SentenceTransformer_search(questions: list, passages: list):
             print(f"    {score:.3f}   {passage}")
 
 
-def keyword_search(questions: list, passages: list):
+def print_keyword_search(questions: list, passages: list):
     def words(text: str) -> set[str]:
         return set(re.findall(r"[a-z0-9]+", text.lower()))
 
@@ -64,4 +64,4 @@ def keyword_search(questions: list, passages: list):
 print("using Sentence Transformer:")
 SentenceTransformer_search(questions, passages)
 print("using keyword search:")
-keyword_search(questions, passages)
+print_keyword_search(questions, passages)
