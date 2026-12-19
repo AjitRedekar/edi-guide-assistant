@@ -1,45 +1,39 @@
+from dataclasses import dataclass, field
 from pathlib import Path
-from dataclasses import dataclass
-
-folder_path = Path(__file__).parent
 
 
 @dataclass(slots=True)
-class SectionLine:
-    section: str | None = None
-    text: str | None = None
+class Chunk:
+    section: str
+    lines: list[str] = field(default_factory=list)
+
+    @property
+    def text(self) -> str:
+        return f"{self.section}\n\n" + "\n".join(self.lines).strip()
+
+    def has_body(self) -> bool:
+        return any(line.strip() for line in self.lines)
 
 
-def chunk_by_headings(file_name: str) -> list[dict]:
-    """Split a markdown guide at ## and ### headings.
-    Returns one dict per section: {"section": heading text, "text": heading + body}.
-    """
-    f = open(folder_path / file_name, "r", encoding="utf-8")
-    section_list = []
+def chunk_by_headings(text: str) -> list[Chunk]:
+    """Split a markdown guide at ## and ### headings; skip sections with no body."""
+    chunks: list[Chunk] = []
+    current: Chunk | None = None
 
-    text = ""
-    with f:
-        section_line = SectionLine()
-        for file_line_number, line in enumerate(f, start=1):
-            line = line.strip(" \n")
-            if line.startswith("#"):
-                if section_line is not None:
-                    section_list.append(section_line)
-                    section_line = SectionLine()
+    for line in text.splitlines():
+        if line.startswith(("# ", "## ", "### ")):
+            if current is not None and current.has_body():
+                chunks.append(current)
+            current = Chunk(section=line.lstrip("#").strip())
+        elif current is not None:
+            current.lines.append(line)
 
-                section_line.section = line
-                section_line.text = line + "."
-            else:
-                if line != "":
-                    if section_line.text:
-                        section_line.text += " " + line
-                    else:
-                        section_line.text = line
-        if section_line is not None:
-            section_list.append(section_line)
-
-    return section_list
+    if current is not None and current.has_body():
+        chunks.append(current)
+    return chunks
 
 
-for chunk in chunk_by_headings("tamberline_850_guide.md"):
-    print(f"{chunk} \n")
+if __name__ == "__main__":
+    guide = Path("docs/tamberline_850_guide.md").read_text(encoding="utf-8")
+    for chunk in chunk_by_headings(guide):
+        print(chunk.section, len(chunk.text))
