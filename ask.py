@@ -4,9 +4,7 @@ import chromadb
 from chromadb.errors import NotFoundError
 
 from search import MODEL
-
-CHROMA_PATH = "chroma"
-COLLECTION = "tamberline_850"
+from store import CHROMA_PATH, COLLECTION
 
 
 def ask(collection, question: str, k: int = 3) -> list[tuple[float, str, str]]:

@@ -1,6 +1,5 @@
 import numpy as np
 from sentence_transformers import SentenceTransformer
-from index import collection
 
 MODEL = SentenceTransformer("all-MiniLM-L6-v2")
 
