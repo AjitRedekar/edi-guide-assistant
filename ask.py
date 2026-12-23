@@ -1,10 +1,13 @@
 import sys
+from dotenv import load_dotenv
 
 import chromadb
 from chromadb.errors import NotFoundError
 
 from search import MODEL
 from store import CHROMA_PATH, COLLECTION
+
+load_dotenv()
 
 
 def ask(collection, question: str, k: int = 3) -> list[tuple[float, str, str]]:
