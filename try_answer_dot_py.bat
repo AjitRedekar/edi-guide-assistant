@@ -1,0 +1,6 @@
+python answer.py "How long do I have to send the 855?"
+python answer.py "What format should the order date be in?"
+python answer.py "Can Tamberline send an 860 change order?"
+python answer.py "What happens if I ship too early?"
+python answer.py "What are the payment terms?" 
+python answer.py "What is the GS08 value?"
