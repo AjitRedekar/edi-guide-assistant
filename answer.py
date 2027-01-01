@@ -80,6 +80,10 @@ def answer_question(collection, question) -> GuideAnswer | None:
 
 
 if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv()
+
     if len(sys.argv) != 2:
         print('Usage: python answer.py "your question"')
         raise SystemExit(1)
