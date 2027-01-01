@@ -33,6 +33,8 @@ If the sections answer the question, give a short, direct answer and list the
 headings of the sections you used. If they do not, set covered to false and say
 that the guide does not cover it. Never guess."""
 
+claude = anthropic.Anthropic()  # read Anthropic api key
+
 
 def build_prompt(question: str, sections: list[tuple[float, str, str]]) -> str:
     blocks = "\n\n".join(
@@ -43,31 +45,38 @@ def build_prompt(question: str, sections: list[tuple[float, str, str]]) -> str:
 
 
 def answer_question(collection, question) -> GuideAnswer | None:
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY not set; cannot answer from the guide.")
+        return None
+
     sections = ask(collection, question)
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY not set; skipping order review.")
-        return None
-    content = build_prompt(question, sections)
-    client = anthropic.Anthropic()  # read Anthropic api key
     try:
-        response = client.messages.parse(
+        response = claude.messages.parse(
             model="claude-haiku-5-5",
             max_tokens=2000,
             system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": content}],
+            messages=[{"role": "user", "content": build_prompt(question, sections)}],
             output_format=GuideAnswer,
         )
     except anthropic.APIError as e:
         print(f"Guide Answer unavailable: {e}")
         return None
+
     if response.stop_reason == "max_tokens":
         print("Warning: response was cut off by max_tokens")
 
-    if response.parsed_output is None:
-        print("Order review unavailable: no structured result returned")
+    answer = response.parsed_output
+    if answer is None:
+        print("answer unavailable: no structured result returned")
+    else:
+        retrived = {heading for _, heading, _ in sections}
+        invented = [s for s in answer.sources if s not in retrived]
+        if invented:
+            print(f"Warning: answer cites sections that were not retrieved: {invented}")
+            return None
 
-    return response.parsed_output  # an GuideAnswer object, not text
+    return answer  # an GuideAnswer object, not text
 
 
 if __name__ == "__main__":
@@ -75,9 +84,9 @@ if __name__ == "__main__":
         print('Usage: python answer.py "your question"')
         raise SystemExit(1)
 
-    client = chromadb.PersistentClient(path=CHROMA_PATH)
+    chroma = chromadb.PersistentClient(path=CHROMA_PATH)
     try:
-        collection = client.get_collection(COLLECTION)
+        collection = chroma.get_collection(COLLECTION)
     except NotFoundError:
         print("No index found. Run python index.py first.")
         raise SystemExit(1)
